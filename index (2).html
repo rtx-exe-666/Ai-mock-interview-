@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coach Alex — AI Mock Interview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0d0d0f;
+      --surface:   #141417;
+      --surface2:  #1c1c21;
+      --border:    rgba(255,255,255,0.07);
+      --border2:   rgba(255,255,255,0.13);
+      --amber:     #e8a83a;
+      --amber-dim: #b57e1f;
+      --amber-glow:rgba(232,168,58,0.18);
+      --green:     #4caf88;
+      --red:       #e06060;
+      --text:      #ede8e0;
+      --text-muted:#857f74;
+      --text-dim:  #504a42;
+      --radius:    14px;
+      --radius-sm: 8px;
+      --radius-xl: 22px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      overflow: hidden;
+    }
+
+    /* ── LEFT PANEL ── */
+    #sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      gap: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .wordmark {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.03em;
+      color: var(--amber);
+      align-self: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Avatar */
+    #avatar-shell {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      flex-shrink: 0;
+    }
+
+    #avatar-ring {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--amber);
+      opacity: 0.35;
+      animation: ring-pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes ring-pulse {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50%       { opacity: 0.6;  transform: scale(1.04); }
+    }
+
+    #avatar-face {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      line-height: 1;
+      transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+      cursor: default;
+      user-select: none;
+    }
+
+    #avatar-face.bounce {
+      animation: bounce-in 0.5s cubic-bezier(.34,1.56,.64,1) forwards;
+    }
+
+    @keyframes bounce-in {
+      0%   { transform: scale(0.8) rotate(-5deg); }
+      60%  { transform: scale(1.08) rotate(2deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    #avatar-label {
+      margin-top: 0.75rem;
+      text-align: center;
+    }
+
+    #avatar-label .name {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    #avatar-label .mood {
+      font-size: 12px;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      min-height: 18px;
+      transition: opacity 0.3s;
+    }
+
+    /* Meta badges */
+    #meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border2);
+      color: var(--text-muted);
+      background: var(--surface2);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: all 0.3s;
+    }
+
+    .pill.active {
+      border-color: var(--amber-dim);
+      color: var(--amber);
+      background: var(--amber-glow);
+    }
+
+    /* Progress */
+    #progress-section {
+      width: 100%;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+
+    #question-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .q-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border2);
+      background: var(--surface2);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      transition: all 0.4s;
+    }
+
+    .q-dot.done  { background: var(--amber-glow); border-color: var(--amber); color: var(--amber); }
+    .q-dot.active { background: var(--amber); border-color: var(--amber); color: #000; transform: scale(1.15); }
+
+    /* Scorecard */
+    #scorecard {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: none;
+    }
+
+    #scorecard.visible { display: block; }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .score-name {
+      font-size: 12px;
+      color: var(--text-muted);
+      width: 80px;
+      flex-shrink: 0;
+    }
+
+    .score-track {
+      flex: 1;
+      height: 5px;
+      background: var(--border2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber-dim), var(--amber));
+      width: 0%;
+      transition: width 0.9s cubic-bezier(.16,1,.3,1);
+    }
+
+    .score-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      width: 28px;
+      text-align: right;
+    }
+
+    /* Stop button */
+    #stop-btn {
+      width: 100%;
+      margin-top: auto;
+      padding: 0.65rem;
+      border: 1px solid rgba(224,96,96,0.3);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--red);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: all 0.2s;
+    }
+
+    #stop-btn:hover { background: rgba(224,96,96,0.08); border-color: var(--red); }
+    #stop-btn:disabled { opacity: 0.3; cursor: default; }
+
+    /* ── RIGHT PANEL ── */
+    #main {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* Header */
+    #topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 1.1rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    #topbar .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    #topbar .status-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    #topbar .interview-title {
+      margin-left: auto;
+      font-family: 'DM Serif Display', serif;
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Chat */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scroll-behavior: smooth;
+    }
+
+    #chat::-webkit-scrollbar { width: 4px; }
+    #chat::-webkit-scrollbar-track { background: transparent; }
+    #chat::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .bubble {
+      max-width: 76%;
+      padding: 0.85rem 1.1rem;
+      border-radius: var(--radius);
+      font-size: 14.5px;
+      line-height: 1.7;
+      animation: slide-up 0.35s cubic-bezier(.16,1,.3,1) forwards;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    @keyframes slide-up { to { opacity:1; transform:translateY(0); } }
+
+    .bubble.coach {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble.user {
+      align-self: flex-end;
+      background: var(--amber-glow);
+      border: 1px solid rgba(232,168,58,0.2);
+      border-bottom-right-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble strong { font-weight: 600; color: var(--amber); }
+    .bubble .check { color: var(--green); }
+    .bubble .wrench { color: var(--amber); }
+
+    /* Typing indicator */
+    #typing {
+      display: none;
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      border-bottom-left-radius: 4px;
+      padding: 0.75rem 1rem;
+      gap: 5px;
+    }
+
+    #typing.visible { display: flex; }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      animation: dot-bounce 1.2s ease-in-out infinite;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dot-bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-7px); background: var(--amber);} }
+
+    /* Final report card */
+    .report-card {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      margin-top: 0.5rem;
+      max-width: 80%;
+      align-self: flex-start;
+      animation: slide-up 0.4s cubic-bezier(.16,1,.3,1) forwards;
+    }
+
+    .report-card h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--amber);
+      margin-bottom: 0.25rem;
+    }
+
+    .report-score {
+      font-size: 3rem;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1;
+      margin: 0.75rem 0;
+    }
+
+    .report-score span {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+    }
+
+    .report-section {
+      margin-top: 1rem;
+    }
+
+    .report-section h3 {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    .report-section ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .report-section li {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      padding-left: 1.1rem;
+      position: relative;
+    }
+
+    .report-section li::before {
+      content: '–';
+      position: absolute;
+      left: 0;
+      color: var(--amber-dim);
+    }
+
+    /* Input area */
+    #input-area {
+      padding: 1.25rem 1.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--surface);
+    }
+
+    #msg-input {
+      flex: 1;
+      resize: none;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 0.8rem 1rem;
+      outline: none;
+      line-height: 1.5;
+      max-height: 120px;
+      transition: border-color 0.2s;
+    }
+
+    #msg-input::placeholder { color: var(--text-dim); }
+    #msg-input:focus { border-color: var(--amber-dim); }
+
+    #send-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--amber);
+      color: #000;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    #send-btn:hover { background: #f0b84a; transform: scale(1.05); }
+    #send-btn:active { transform: scale(0.96); }
+    #send-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+    #send-btn svg { width: 18px; height: 18px; }
+
+    .hint-text {
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 0 1.75rem 0.6rem;
+      background: var(--surface);
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      #sidebar { flex-direction: row; flex-wrap: wrap; padding: 1rem; border-right: none; border-bottom: 1px solid var(--border); }
+      #avatar-shell { width: 80px; height: 80px; }
+      #avatar-face { width: 80px; height: 80px; font-size: 38px; }
+      #avatar-ring { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div class="wordmark">Coach Alex</div>
+
+  <div id="avatar-shell">
+    <div id="avatar-ring"></div>
+    <div id="avatar-face">😊</div>
+  </div>
+
+  <div id="avatar-label">
+    <div class="name">Coach Alex</div>
+    <div class="mood" id="mood-text">Ready to coach you</div>
+  </div>
+
+  <div id="meta-pills">
+    <span class="pill" id="pill-type">Type: —</span>
+    <span class="pill" id="pill-role">Role: —</span>
+    <span class="pill" id="pill-diff">Level: —</span>
+  </div>
+
+  <div id="progress-section">
+    <div class="section-label">Question Progress</div>
+    <div id="question-dots">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+
+  <div id="scorecard">
+    <div class="section-label">Live Scorecard</div>
+    <div class="score-row">
+      <div class="score-name">Clarity</div>
+      <div class="score-track"><div class="score-fill" id="sc-clarity"></div></div>
+      <div class="score-num" id="sn-clarity">—</div>
+    </div>
+    <div class="score-row">
+      <div class="score-name">Relevance</div>
+      <div class="score-track"><div class="score-fill" id="sc-relevance"></div></div>
+      <div class="score-num" id="sn-relevance">—</div>
+    </div>
+    <div class="score-row">
+      <div class="score-name">Confidence</div>
+      <div class="score-track"><div class="score-fill" id="sc-confidence"></div></div>
+      <div class="score-num" id="sn-confidence">—</div>
+    </div>
+  </div>
+
+  <button id="stop-btn">⏹ End Interview</button>
+</aside>
+
+<!-- ── MAIN ── -->
+<main id="main">
+  <header id="topbar">
+    <div class="status-dot"></div>
+    <div class="status-text">Live session</div>
+    <div class="interview-title" id="interview-title">AI Mock Interview</div>
+  </header>
+
+  <div id="chat"></div>
+
+  <div id="typing">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+
+  <div id="input-area">
+    <textarea id="msg-input" rows="1" placeholder="Type your answer here… (Enter to send, Shift+Enter for newline)"></textarea>
+    <button id="send-btn" title="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+  <div class="hint-text">Tip: type <strong>/stop</strong> to end and get your final report.</div>
+</main>
+
+<script>
+const API_URL = 'http://localhost:3000/api/chat';
+
+const AVATAR_MAP = {
+  neutral:  { emoji: '😊', mood: 'Neutral & ready' },
+  thinking: { emoji: '🤔', mood: 'Thinking…' },
+  happy:    { emoji: '👍', mood: 'Great answer!' },
+  tip:      { emoji: '💡', mood: 'Here\'s a tip' },
+  focused:  { emoji: '🎯', mood: 'Critical feedback' },
+};
+
+let history = [];
+let questionCount = 0;
+let interviewDone = false;
+let interviewMeta = { type: '', role: '', difficulty: '' };
+
+// ── DOM refs ──
+const chatEl     = document.getElementById('chat');
+const typing     = document.getElementById('typing');
+const msgInput   = document.getElementById('msg-input');
+const sendBtn    = document.getElementById('send-btn');
+const stopBtn    = document.getElementById('stop-btn');
+const avatarFace = document.getElementById('avatar-face');
+const moodText   = document.getElementById('mood-text');
+const scorecard  = document.getElementById('scorecard');
+const pillType   = document.getElementById('pill-type');
+const pillRole   = document.getElementById('pill-role');
+const pillDiff   = document.getElementById('pill-diff');
+const intTitle   = document.getElementById('interview-title');
+
+// ── Build question dots ──
+function buildDots() {
+  const el = document.getElementById('question-dots');
+  el.innerHTML = '';
+  for (let i = 1; i <= 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i === questionCount + 1 ? ' active' : (i <= questionCount ? ' done' : ''));
+    d.id = `dot-${i}`;
+    d.textContent = i;
+    el.appendChild(d);
+  }
+}
+
+buildDots();
+
+// ── Avatar change ──
+function setAvatar(type) {
+  const info = AVATAR_MAP[type] || AVATAR_MAP.neutral;
+  avatarFace.textContent = info.emoji;
+  moodText.textContent   = info.mood;
+  avatarFace.classList.remove('bounce');
+  void avatarFace.offsetWidth;
+  avatarFace.classList.add('bounce');
+}
+
+// ── Parse avatar tag from response ──
+function extractAvatar(text) {
+  const m = text.match(/\[AVATAR:(\w+)\]/);
+  return m ? m[1] : 'neutral';
+}
+
+function stripAvatarTag(text) {
+  return text.replace(/\[AVATAR:\w+\]\s*/g, '').trim();
+}
+
+// ── Parse scorecard ──
+function parseScorecard(text) {
+  const m = text.match(/SCORECARD:clarity=(\d+),relevance=(\d+),confidence=(\d+)/);
+  if (!m) return null;
+  return { clarity: +m[1], relevance: +m[2], confidence: +m[3] };
+}
+
+function updateScorecard(s) {
+  scorecard.classList.add('visible');
+  ['clarity', 'relevance', 'confidence'].forEach(k => {
+    document.getElementById(`sc-${k}`).style.width = `${s[k] * 10}%`;
+    document.getElementById(`sn-${k}`).textContent = `${s[k]}/10`;
+  });
+}
+
+// ── Detect SETUP_DONE ──
+function parseMeta(text) {
+  const typeM = text.match(/interview type[:\s]+([A-Za-z /]+)/i);
+  const roleM = text.match(/role[:\s]+([A-Za-z /]+)/i);
+  const diffM = text.match(/difficulty[:\s]+(beginner|intermediate|advanced)/i);
+  if (typeM) interviewMeta.type = typeM[1].trim();
+  if (roleM) interviewMeta.role = roleM[1].trim().split('\n')[0];
+  if (diffM) interviewMeta.difficulty = diffM[1].trim();
+}
+
+function updatePills() {
+  if (interviewMeta.type) { pillType.textContent = interviewMeta.type; pillType.classList.add('active'); }
+  if (interviewMeta.role) { pillRole.textContent = interviewMeta.role; pillRole.classList.add('active'); }
+  if (interviewMeta.difficulty) { pillDiff.textContent = interviewMeta.difficulty; pillDiff.classList.add('active'); }
+  if (interviewMeta.type && interviewMeta.role) {
+    intTitle.textContent = `${interviewMeta.type} · ${interviewMeta.role}`;
+  }
+}
+
+// ── Format message text ──
+function formatText(raw) {
+  return raw
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/✅/g, '<span class="check">✅</span>')
+    .replace(/🔧/g, '<span class="wrench">🔧</span>')
+    .replace(/\n{2,}/g, '<br><br>')
+    .replace(/\n/g, '<br>')
+    .replace(/• /g, '&bull; ');
+}
+
+// ── Render final report ──
+function renderReport(raw) {
+  const scoreM    = raw.match(/SCORE:\s*(\d+)\/100/i);
+  const score     = scoreM ? scoreM[1] : '—';
+
+  function extractList(header) {
+    const m = raw.match(new RegExp(header + ':([\\s\\S]*?)(?=\\n[A-Z_]+:|$)', 'i'));
+    if (!m) return [];
+    return m[1].trim().split('\n')
+      .map(l => l.replace(/^[-•*]\s*/, '').trim())
+      .filter(Boolean);
+  }
+
+  const strengths    = extractList('STRENGTHS');
+  const improvements = extractList('IMPROVEMENTS');
+  const resources    = extractList('RESOURCES');
+
+  const card = document.createElement('div');
+  card.className = 'report-card';
+  card.innerHTML = `
+    <h2>Final Report</h2>
+    <div class="report-score">${score}<span>/100</span></div>
+    <div class="report-section">
+      <h3>Strengths</h3>
+      <ul>${strengths.map(s => `<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="report-section">
+      <h3>Areas to Improve</h3>
+      <ul>${improvements.map(s => `<li>${s}</li>`).join('')}</ul>
+    </div>
+    <div class="report-section">
+      <h3>Recommended Resources</h3>
+      <ul>${resources.map(s => `<li>${s}</li>`).join('')}</ul>
+    </div>
+  `;
+  chatEl.appendChild(card);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+// ── Add bubble ──
+function addBubble(text, who) {
+  const div = document.createElement('div');
+  div.className = `bubble ${who}`;
+  div.innerHTML = formatText(text);
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return div;
+}
+
+// ── Auto-grow textarea ──
+msgInput.addEventListener('input', () => {
+  msgInput.style.height = 'auto';
+  msgInput.style.height = Math.min(msgInput.scrollHeight, 120) + 'px';
+});
+
+// ── Send on Enter ──
+msgInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (!sendBtn.disabled) handleSend();
+  }
+});
+
+sendBtn.addEventListener('click', handleSend);
+stopBtn.addEventListener('click', () => {
+  if (!interviewDone) sendMessage('/stop');
+});
+
+// ── Main send handler ──
+async function handleSend() {
+  const text = msgInput.value.trim();
+  if (!text || interviewDone) return;
+  msgInput.value = '';
+  msgInput.style.height = 'auto';
+  sendMessage(text);
+}
+
+async function sendMessage(userText) {
+  if (interviewDone) return;
+
+  addBubble(userText, 'user');
+
+  history.push({ role: 'user', content: userText });
+
+  sendBtn.disabled = true;
+  stopBtn.disabled = true;
+  typing.classList.add('visible');
+  chatEl.scrollTop = chatEl.scrollHeight;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history })
+    });
+
+    if (!res.ok) throw new Error(`Server error ${res.status}`);
+    const data = await res.json();
+    const raw  = data.reply || '';
+
+    typing.classList.remove('visible');
+
+    const avatarType = extractAvatar(raw);
+    setAvatar(avatarType);
+
+    let clean = stripAvatarTag(raw);
+
+    // Handle scorecard
+    const sc = parseScorecard(clean);
+    if (sc) {
+      updateScorecard(sc);
+      clean = clean.replace(/SCORECARD:[^\n]+/g, '').trim();
+    }
+
+    // Handle final report
+    if (clean.includes('FINAL_REPORT')) {
+      interviewDone = true;
+      stopBtn.disabled = true;
+      msgInput.disabled = true;
+      sendBtn.disabled = true;
+      setAvatar('happy');
+      clean = clean.replace('FINAL_REPORT', '').trim();
+      if (clean) addBubble(clean, 'coach');
+      renderReport(raw);
+      return;
+    }
+
+    // SETUP_DONE — parse meta and increment nothing
+    if (clean.includes('SETUP_DONE')) {
+      clean = clean.replace('SETUP_DONE', '').trim();
+      parseMeta(raw + userText);
+      updatePills();
+    }
+
+    // Count questions (detect question marks in coach response)
+    const qCount = (clean.match(/\?/g) || []).length;
+    if (qCount > 0 && history.length > 2 && !clean.includes('SETUP_DONE')) {
+      questionCount = Math.min(questionCount + 1, 8);
+      buildDots();
+    }
+
+    // Count if user answered (after setup, each user turn that isn't setup = +1)
+    if (clean) addBubble(clean, 'coach');
+
+    history.push({ role: 'assistant', content: raw });
+
+    if (questionCount >= 8) {
+      await sendMessage('/stop');
+      return;
+    }
+
+  } catch (err) {
+    typing.classList.remove('visible');
+    addBubble(`⚠️ Connection error: ${err.message}. Make sure the backend is running on port 3000.`, 'coach');
+    setAvatar('focused');
+  } finally {
+    if (!interviewDone) {
+      sendBtn.disabled = false;
+      stopBtn.disabled = false;
+      msgInput.focus();
+    }
+  }
+}
+
+// ── Kick off ──
+async function init() {
+  history = [{ role: 'user', content: 'Hello, I am ready to start my mock interview.' }];
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history })
+    });
+    const data = await res.json();
+    const raw  = data.reply || '';
+    const avatarType = extractAvatar(raw);
+    setAvatar(avatarType);
+    const clean = stripAvatarTag(raw).replace(/SCORECARD:[^\n]+/g, '').trim();
+    addBubble(clean, 'coach');
+    history.push({ role: 'assistant', content: raw });
+  } catch (err) {
+    addBubble('⚠️ Could not reach the backend. Please ensure the server is running on port 3000 and try refreshing.', 'coach');
+    setAvatar('focused');
+  }
+  msgInput.focus();
+}
+
+init();
+</script>
+</body>
+</html>
